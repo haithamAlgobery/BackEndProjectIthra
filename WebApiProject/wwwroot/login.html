@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول عبر Google</title>
+</head>
+<body>
+    <h2>تسجيل الدخول عبر Google</h2>
+    <!--<button id="googleLoginBtn">تسجيل الدخول</button>
+
+    <h3 id="userName"></h3>
+
+    <script>
+        const loginBtn = document.getElementById('googleLoginBtn');
+        const userNameEl = document.getElementById('userName');
+
+        loginBtn.addEventListener('click', () => {
+            // إعادة توجيه المستخدم لمسار تسجيل الدخول
+            window.location.href = "https://localhost:7021/api/auth/google-login";
+        });
+
+        // بعد إعادة التوجيه من جوجل، يمكن قراءة بيانات المستخدم
+        // نفترض أن الـ URL بعد Redirect يكون:
+        // https://localhost:7021/auth/google-response
+        async function fetchUserData() {
+            if (window.location.pathname === '/api/auth/google-response') {
+                try {
+                    const res = await fetch('/api/auth/google-response');
+                    if (!res.ok) throw new Error("Failed to fetch user data");
+
+                    const data = await res.json();
+                    userNameEl.textContent = "مرحباً، " + data.Name;
+                } catch (err) {
+                    userNameEl.textContent = "خطأ: " + err.message;
+                }
+            }
+        }
+
+        fetchUserData();
+    </script>-->
+
+    <button onclick="window.location.href='/api/auth/google-login'">
+        تسجيل الدخول عبر Google
+    </button>
+
+</body>
+</html>

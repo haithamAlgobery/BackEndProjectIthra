@@ -1,0 +1,237 @@
+<!--<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>دردشة SignalR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            background: #fff;
+            width: 400px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .chat-header {
+            background: #0078d7;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        .chat-messages li {
+            margin: 5px 0;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #e6e6e6;
+        }
+        .chat-footer {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+        .chat-footer input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .chat-footer button {
+            background: #0078d7;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .chat-footer button:hover {
+            background: #005fa3;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">💬 غرفة الدردشة</div>
+        <ul id="messagesList" class="chat-messages"></ul>
+        <div class="chat-footer">
+
+            <input type="text" id="tokenInput" placeholder="token" style="flex:1;">
+
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="userInput" placeholder="اسمك" style="width:80px;">
+            <input type="text" id="messageInput" placeholder="اكتب رسالة..." style="flex:1;">
+            <button onclick="sendMessage()">إرسال</button>
+        </div>
+    </div>-->
+<!-- 📌 هنا تربط مكتبة SignalR اللي حملتها -->
+<!--<script src="signalr.min.js"></script>
+
+    <script>
+        var token =mess;
+        // إنشاء الاتصال مع Hub
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("https://localhost:7021/hubs/notifications", {
+                accessTokenFactory: () => token
+            }) // غير البورت لو مشروعك مختلف
+            .build();
+
+        // استقبال الرسائل من السيرفر
+        connection.on("ReceiveNotification", (title, message) => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${title}:</strong> ${message}`;
+            document.getElementById("messagesList").appendChild(li);
+
+            // تمرير تلقائي للأسفل
+            const msgBox = document.querySelector(".chat-messages");
+            msgBox.scrollTop = msgBox.scrollHeight;
+        });
+
+        // بدء الاتصال
+        connection.start().catch(err => console.error(err.toString()));
+
+        // إرسال رسالة
+        function sendMessage() {
+            const title = document.getElementById("userInput").value.trim();
+            const message = document.getElementById("messageInput").value.trim();
+            if (!title || !message) return;
+
+            connection.invoke("sendNotificationToAll", title, message)
+                .catch(err => console.error(err.toString()));
+
+            document.getElementById("messageInput").value = "";
+        }
+    </script>
+</body>
+</html>-->
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>استقبال إشعارات SignalR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            width: 400px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #0078d7;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #messagesList {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #fafafa;
+            list-style: none;
+            margin: 0;
+        }
+
+            #messagesList li {
+                margin: 5px 0;
+                padding: 6px 10px;
+                border-radius: 6px;
+                background: #e6e6e6;
+            }
+
+        .footer {
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            background: #f9f9f9;
+        }
+
+            .footer input {
+                width: 100%;
+                padding: 8px;
+                border: 1px solid #ccc;
+                border-radius: 5px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">💬 إشعارات SignalR</div>
+        <ul id="messagesList"></ul>
+        <div class="footer">
+            <input type="text" id="tokenInput" placeholder="ضع التوكن هنا واضغط Enter">
+        </div>
+    </div>
+
+    <script src="signalr.min.js"></script>
+    <script>
+        let connection;
+
+        // تفعيل الاتصال عند إدخال التوكن
+        document.getElementById("tokenInput").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                const token = e.target.value.trim();
+                if (!token) return;
+
+                // إذا كان هناك اتصال سابق أغلقه
+                if (connection) {
+                    connection.stop();
+                }
+
+                // إنشاء الاتصال مع Hub
+                connection = new signalR.HubConnectionBuilder()
+                    .withUrl("https://localhost:7021/hubs/notification", {
+                        accessTokenFactory: () => token
+                    })
+                    .build();
+
+                // استقبال الإشعارات
+                connection.on("ReceiveNotification", (title, message) => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<strong>${title}:</strong> ${message}`;
+                    document.getElementById("messagesList").appendChild(li);
+
+                    const msgBox = document.getElementById("messagesList");
+                    msgBox.scrollTop = msgBox.scrollHeight;
+                });
+
+                connection.start()
+                    .then(() => console.log("تم الاتصال بالـ Hub"))
+                    .catch(err => console.error(err.toString()));
+            }
+        });
+    </script>
+</body>
+</html>
